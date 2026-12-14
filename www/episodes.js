@@ -22,6 +22,20 @@ const catalog = [
     ]
   },
   {
+    title: "Falling Into Your Smile",
+    cat: "K-DRAMA",
+    tag: "HINDI DUB • EP 1-5",
+    popular: true,
+    bg: "url('https://newcontents43-create.github.io/KS-Flix/IMG_cb814056-cdce-4f96-afff-670872a7d09d.jpg') center/cover no-repeat",
+    episodes: [
+      { ep: 1, url: "https://www.mxplayer.in/detail/episode/b4538bf4c5e36121efbfedd171fe11df?utm_source=mx_android_share" },
+      { ep: 2, url: "https://www.mxplayer.in/detail/episode/3b6fda50b41dbda99acdc457b09e3609?utm_source=mx_android_share" },
+      { ep: 3, url: "https://www.mxplayer.in/detail/episode/ccf3aed0175dc3437bb486dae2201918?utm_source=mx_android_share" },
+      { ep: 4, url: "https://www.mxplayer.in/detail/episode/a71972487ac85a678e2c08b7e212ed23?utm_source=mx_android_share" },
+      { ep: 5, url: "https://www.mxplayer.in/detail/episode/570e1780ab8433f12046c940873c4833?utm_source=mx_android_share" }
+    ]
+  },
+  {
     title: "Featured Anime Special",
     cat: "ANIME",
     tag: "HINDI / ENG",
@@ -49,16 +63,6 @@ const catalog = [
     bg: "linear-gradient(135deg,#b45309,#09090b)",
     episodes: [
       { ep: 1, url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" }
-    ]
-  },
-  {
-    title: "Seoul Midnight Love",
-    cat: "K-DRAMA",
-    tag: "HINDI DUB",
-    popular: true,
-    bg: "linear-gradient(135deg,#9d174d,#09090b)",
-    episodes: [
-      { ep: 1, url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" }
     ]
   },
   {
