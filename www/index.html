@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KS Flix</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#08080a;color:#fff;padding-bottom:84px;overflow-x:hidden}
+  header{position:sticky;top:0;z-index:90;background:rgba(8,8,10,.96);backdrop-filter:blur(12px);padding:12px 4% 10px;border-bottom:1px solid #1c1c24}
+  .brand{text-align:center;font-size:1.85rem;font-weight:900;letter-spacing:1.5px;margin-bottom:10px;cursor:pointer}
+  .brand span{color:#e50914;text-shadow:0 0 18px rgba(229,9,20,.65)}
+  .srch{width:100%;background:#141419;border:1px solid #2a2a35;color:#fff;padding:10px 14px;border-radius:10px;font-size:.88rem;outline:none;margin-bottom:10px}
+  .srch:focus{border-color:#e50914}
+  .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .c-pill{background:#111116;color:#e5e7eb;border:1px solid #2b2b36;padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:.2s}
+  .c-pill.active{background:#e50914;color:#fff;border-color:#e50914;box-shadow:0 0 12px rgba(229,9,20,.5)}
+  .page{display:none;padding:12px 4%}
+  .page.active{display:block}
+  /* Hero Banner */
+  .hero{border-radius:14px;padding:20px 16px;margin-bottom:20px;background:linear-gradient(135deg,#3a060b 0%,#121218 60%,#1c1917 100%);border:1px solid #2e2e3a;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+  .hero small{color:#e50914;font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.6px}
+  .hero h1{font-size:1.45rem;margin:5px 0 8px;line-height:1.15;color:#fff}
+  .hero-btns{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .btn-red{background:#e50914;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:800;font-size:.82rem;cursor:pointer}
+  .btn-white{background:#fff;color:#08080a;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:.8rem;cursor:pointer}
+  /* Section Headers */
+  .sec-top{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}
+  .sec-top h2{font-size:1.05rem;font-weight:800;border-left:4px solid #e50914;padding-left:8px;color:#fff}
+  .view-all{color:#e50914;font-size:.8rem;font-weight:800;cursor:pointer}
+  /* Horizontal Scroll Rows */
+  .h-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .h-row::-webkit-scrollbar{display:none}
+  /* Trending Top 1-4 */
+  .t-card{flex:0 0 148px;display:flex;align-items:flex-end;cursor:pointer}
+  .t-num{font-size:4.2rem;font-weight:900;line-height:.85;color:transparent;-webkit-text-stroke:2px #e50914;margin-right:-10px;z-index:1}
+  .t-poster{width:115px;height:155px;border-radius:10px;border:1px solid #e50914;padding:10px;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
+  .t-poster b{font-size:.82rem;line-height:1.2;color:#fff}
+  .t-poster span{background:rgba(0,0,0,.8);color:#fff;font-size:.66rem;padding:3px 6px;border-radius:4px;text-align:center;font-weight:700}
+  /* 16:9 Widescreen Cards */
+  .w-card{flex:0 0 188px;background:#121218;border-radius:10px;overflow:hidden;border:1px solid #262630;cursor:pointer}
+  .w-thumb{width:100%;aspect-ratio:16/9;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+  .w-thumb b{font-size:.84rem;text-shadow:0 2px 6px #000;color:#fff}
+  .w-bot{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#fff}
+  .play-dot{width:24px;height:24px;border-radius:50%;background:#fff;color:#e50914;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900}
+  /* View All 3-Col Grid */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .g-card{border-radius:9px;overflow:hidden;background:#121218;border:1px solid #262630;cursor:pointer}
+  .g-poster{aspect-ratio:2/3;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
+  .g-tag{background:#e50914;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:4px;width:fit-content;color:#fff}
+  .g-info{padding:6px}
+  .g-info b{font-size:.74rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .g-info span{font-size:.65rem;color:#9ca3af}
+  /* Playlist & Downloads */
+  .list-item{display:flex;align-items:center;justify-content:space-between;background:#121218;border:1px solid #262630;padding:11px;border-radius:10px;margin-bottom:10px}
+  .storage-box{background:#121218;border:1px solid #262630;padding:12px;border-radius:10px;margin-bottom:14px;font-size:.8rem}
+  .bar{height:7px;background:#262630;border-radius:6px;margin-top:7px;overflow:hidden}
+  .bar div{width:30%;height:100%;background:#e50914}
+  /* Bottom Nav + Owner */
+  .bottom-wrap{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,14,.98);border-top:1px solid #22222c;z-index:95}
+  .nav-tabs{display:flex;justify-content:space-around;padding:8px 0 4px}
+  .n-tab{background:none;border:none;color:#9ca3af;font-size:.72rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .n-tab.active{color:#e50914}
+  .owner-line{text-align:center;font-size:.7rem;color:#fff;padding-bottom:5px;font-weight:800;letter-spacing:.5px}
+  /* Player Modal */
+  .modal{display:none;position:fixed;inset:0;background:#08080a;z-index:200;overflow-y:auto;padding-bottom:30px}
+  .v-box{width:100%;aspect-ratio:16/9;background:#000}
+  video{width:100%;height:100%}
+  .p-body{padding:14px 4%}
+  .ep-row{display:flex;justify-content:space-between;align-items:center;background:#121218;padding:10px 12px;border-radius:8px;margin-top:8px;border:1px solid #262630}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="resetHome()"><span>KS</span> FLIX</div>
+  <input type="text" id="srchInput" class="srch" placeholder="Search anime, web series, movies, tv, k-drama..." onkeyup="handleSearch()">
+  <div class="cats">
+    <button class="c-pill active" onclick="setCat('ALL',this)">ALL</button>
+    <button class="c-pill" onclick="setCat('ANIME',this)">ANIME</button>
+    <button class="c-pill" onclick="setCat('WEB SERIES',this)">WEB SERIES</button>
+    <button class="c-pill" onclick="setCat('MOVIES',this)">MOVIES</button>
+    <button class="c-pill" onclick="setCat('TV SHOWS',this)">TV SHOWS</button>
+    <button class="c-pill" onclick="setCat('K-DRAMA',this)">K-DRAMA</button>
+  </div>
+</header>
+
+<!-- 1. HOME SCREEN -->
+<div id="page-home" class="page active">
+  <div class="hero" id="heroBox">
+    <small>KS Flix Exclusive • #1 Trending</small>
+    <h1>SHADOW BLADE CHRONICLES</h1>
+    <div style="font-size:.8rem;color:#e5e7eb">&#9733; 9.4 &nbsp;•&nbsp; 2026 &nbsp;•&nbsp; 4K UHD</div>
+    <div class="hero-btns">
+      <button class="btn-red" onclick="openPlayer(0)">&#9654; WATCH NOW</button>
+      <button class="btn-white" onclick="addPlaylist(0)">+ My List</button>
+    </div>
+  </div>
+  <div id="homeContent"></div>
+</div>
+
+<!-- 2. VIEW ALL GRID SCREEN -->
+<div id="page-grid" class="page">
+  <div class="sec-top" style="margin-top:4px">
+    <h2 id="gridTitle">Browse All</h2>
+    <span class="view-all" onclick="switchTab('home')">&larr; Back</span>
+  </div>
+  <div class="grid-3" id="gridBox"></div>
+</div>
+
+<!-- 3. PLAYLIST SCREEN -->
+<div id="page-playlist" class="page">
+  <div class="hero">
+    <small>Saved Collection</small>
+    <h1>MY WATCHLIST</h1>
+    <div style="font-size:.78rem;color:#d1d5db">KS Flix Personal Playlist</div>
+  </div>
+  <div class="sec-top"><h2>Saved Shows & Movies</h2></div>
+  <div id="playlistBox"></div>
+</div>
+
+<!-- 4. DOWNLOADS SCREEN -->
+<div id="page-downloads" class="page">
+  <div class="sec-top" style="margin-top:4px">
+    <h2>Offline Downloads</h2>
+    <span style="font-size:.76rem;color:#fff;font-weight:800">&#10003; Ready</span>
+  </div>
+  <div class="storage-box">
+    <div>Device Storage: <b style="color:#e50914">12.4 GB</b> of 128 GB used • 115.6 GB Free</div>
+    <div class="bar"><div></div></div>
+  </div>
+  <div id="downloadBox"></div>
+</div>
+
+<!-- 5. VIDEO PLAYER MODAL -->
+<div class="modal" id="playerModal">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4%;background:#121218;border-bottom:1px solid #262630">
+    <b id="pTitle">Title</b>
+    <button class="btn-red" style="padding:5px 12px" onclick="closePlayer()">Close &#10005;</button>
+  </div>
+  <div class="v-box"><video id="vid" controls playsinline></video></div>
+  <div class="p-body">
+    <div id="pMeta" style="font-size:.8rem;color:#e5e7eb;margin-bottom:10px"></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn-red">&#9654; Playing</button>
+      <button class="btn-white" id="pListBtn">+ My List</button>
+      <button class="btn-white" id="pDownBtn">&#8595; Download</button>
+    </div>
+    <div id="seasonTabs" style="display:flex;gap:8px;margin-bottom:10px"></div>
+    <div id="epContainer"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV + OWNER -->
+<div class="bottom-wrap">
+  <div class="nav-tabs">
+    <button class="n-tab active" id="tab-home" onclick="switchTab('home')"><span>&#127968;</span>Home</button>
+    <button class="n-tab" id="tab-playlist" onclick="switchTab('playlist')"><span>&#127926;</span>Playlist</button>
+    <button class="n-tab" id="tab-search" onclick="focusSearch()"><span>&#128269;</span>Search</button>
+    <button class="n-tab" id="tab-downloads" onclick="switchTab('downloads')"><span>&#8595;</span>Downloads</button>
+  </div>
+  <div class="owner-line">Owner: Krishna S</div>
+</div>
+
+<script>
+const shows = [
+  {id:0,title:"Shadow Blade Chronicles",cat:"ANIME",top:1,rat:"9.4",yr:"2026",bg:"linear-gradient(135deg,#7f1d1d,#111118)",seasons:[{s:1,eps:[{t:"1. Awakening",d:"24 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},{t:"2. Crimson Moon",d:"25 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]},{s:2,eps:[{t:"1. Shadow War",d:"26 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"}]}]},
+  {id:1,title:"Delhi Cyber Files",cat:"WEB SERIES",top:2,rat:"9.1",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#09090b)",seasons:[{s:1,eps:[{t:"1. Zero Day",d:"42 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"},{t:"2. Hidden Server",d:"39 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"}]}]},
+  {id:2,title:"Cyber Horizon",cat:"MOVIES",top:3,rat:"8.9",yr:"2026",bg:"linear-gradient(135deg,#450a0a,#18181b)",url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"},
+  {id:3,title:"India's Talent Arena",cat:"TV SHOWS",top:4,rat:"8.8",yr:"2026",bg:"linear-gradient(135deg,#b91c1c,#111118)",seasons:[{s:1,eps:[{t:"1. Grand Premiere",d:"50 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"}]}]},
+  {id:4,title:"Seoul Midnight Love",cat:"K-DRAMA",top:5,rat:"9.5",yr:"2026",bg:"linear-gradient(135deg,#881337,#09090b)",seasons:[{s:1,eps:[{t:"1. First Rain in Seoul",d:"58 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},{t:"2. Secret Promise",d:"60 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]}]},
+  {id:5,title:"Tokyo Neon Drift",cat:"ANIME",top:null,rat:"9.6",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#1e1b4b)",seasons:[{s:1,eps:[{t:"1. First Lap",d:"23 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"}]}]},
+  {id:6,title:"Mirzapur Nightfall",cat:"WEB SERIES",top:null,rat:"9.0",yr:"2025",bg:"linear-gradient(135deg,#7f1d1d,#18181b)",seasons:[{s:1,eps:[{t:"1. Shuruat",d:"45 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"}]}]},
+  {id:7,title:"The Last Strike",cat:"MOVIES",top:null,rat:"8.8",yr:"2026",bg:"linear-gradient(135deg,#3f3f46,#09090b)",url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"},
+  {id:8,title:"Midnight Comedy Club",cat:"TV SHOWS",top:null,rat:"8.6",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#111118)",seasons:[{s:1,eps:[{t:"1. Opening Night",d:"40 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]}]},
+  {id:9,title:"My Demon Heart",cat:"K-DRAMA",top:null,rat:"9.2",yr:"2026",bg:"linear-gradient(135deg,#be123c,#18181b)",seasons:[{s:1,eps:[{t:"1. Fateful Night",d:"55 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"}]}]}
+];
+
+let curCat = "ALL";
+let savedPlaylist = [0, 4];
+let downloadedIds = [0, 1, 2];
+
+function resetHome(){
+  const first = document.querySelector(".c-pill");
+  setCat("ALL", first);
+}
+
+function switchTab(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".n-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  const tabBtn = document.getElementById("tab-"+name);
+  if(tabBtn) tabBtn.classList.add("active");
+  if(name==="playlist") renderPlaylist();
+  if(name==="downloads") renderDownloads();
+}
+
+function focusSearch(){
+  switchTab("home");
+  document.querySelectorAll(".n-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-search").classList.add("active");
+  document.getElementById("srchInput").focus();
+}
+
+function setCat(cat, btn){
+  curCat = cat;
+  document.querySelectorAll(".c-pill").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  switchTab("home");
+  renderHome();
+}
+
+function handleSearch(){
+  switchTab("home");
+  renderHome();
+}
+
+function renderHome(){
+  const box = document.getElementById("homeContent");
+  const q = document.getElementById("srchInput").value.trim().toLowerCase();
+  document.getElementById("heroBox").style.display = (curCat==="ALL" && !q) ? "block" : "none";
+  box.innerHTML = "";
+
+  if(q){
+    const res = shows.filter(s=>s.title.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
+    box.innerHTML = `<div class="sec-top"><h2>Search Results (${res.length})</h2></div><div class="grid-3">${res.map(s=>gridCard(s)).join("")}</div>`;
+    return;
+  }
+
+  if(curCat==="ALL"){
+    const tops = shows.filter(s=>s.top).sort((a,b)=>a.top-b.top);
+    box.innerHTML += `<div class="sec-top"><h2>Trending Top Picks</h2></div><div class="h-row">
+      ${tops.map(s=>`<div class="t-card" onclick="openPlayer(${s.id})"><div class="t-num">${s.top}</div><div class="t-poster" style="background:${s.bg}"><b>${s.title}</b><span>${s.cat}</span></div></div>`).join("")}
+    </div>`;
+  }
+
+  const sections = curCat==="ALL" ? ["ANIME","WEB SERIES","MOVIES","TV SHOWS","K-DRAMA"] : [curCat];
+  sections.forEach(c=>{
+    const items = shows.filter(s=>s.cat===c);
+    box.innerHTML += `<div class="sec-top"><h2>${c}</h2><span class="view-all" onclick="openGrid('${c}')">View All &gt;</span></div>
+    <div class="h-row">${items.map(s=>`<div class="w-card" onclick="openPlayer(${s.id})">
+      <div class="w-thumb" style="background:${s.bg}"><b>${s.title}</b><div class="w-bot"><span>&#9733; ${s.rat}</span><span class="play-dot">&#9654;</span></div></div>
+    </div>`).join("")}</div>`;
+  });
+}
+
+function gridCard(s){
+  return `<div class="g-card" onclick="openPlayer(${s.id})">
+    <div class="g-poster" style="background:${s.bg}"><span class="g-tag">${s.cat}</span><b style="font-size:.82rem">${s.title}</b></div>
+    <div class="g-info"><b>${s.title}</b><span>${s.yr} • &#9733; ${s.rat}</span></div>
+  </div>`;
+}
+
+function openGrid(cat){
+  document.getElementById("gridTitle").innerText = "All " + cat;
+  const list = shows.filter(s=>s.cat===cat);
+  document.getElementById("gridBox").innerHTML = list.map(s=>gridCard(s)).join("");
+  switchTab("grid");
+}
+
+function addPlaylist(id){
+  if(!savedPlaylist.includes(id)) savedPlaylist.unshift(id);
+  alert("Added to KS Flix Playlist!");
+}
+
+function addDownload(id){
+  if(!downloadedIds.includes(id)) downloadedIds.unshift(id);
+  alert("Saved in Offline Downloads!");
+}
+
+function renderPlaylist(){
+  const box = document.getElementById("playlistBox");
+  box.innerHTML = savedPlaylist.map(id=>{
+    const s = shows[id];
+    return `<div class="list-item" onclick="openPlayer(${s.id})">
+      <div><b>${s.title}</b><div style="font-size:.74rem;color:#9ca3af">${s.cat} • &#9733; ${s.rat}</div></div>
+      <button class="btn-red" style="padding:5px 10px;font-size:.74rem">&#9654; Play</button>
+    </div>`;
+  }).join("");
+}
+
+function renderDownloads(){
+  const box = document.getElementById("downloadBox");
+  box.innerHTML = downloadedIds.map(id=>{
+    const s = shows[id];
+    return `<div class="list-item" onclick="openPlayer(${s.id})">
+      <div><b>${s.title}</b><div style="font-size:.74rem;color:#e5e7eb">&#10003; Downloaded • 1080p Full HD</div></div>
+      <button class="btn-white" style="padding:5px 10px">&#9654;</button>
+    </div>`;
+  }).join("");
+}
+
+function openPlayer(id){
+  const s = shows[id];
+  const vid = document.getElementById("vid");
+  document.getElementById("pTitle").innerText = s.title;
+  document.getElementById("pMeta").innerHTML = `&#9733; ${s.rat} &nbsp;•&nbsp; ${s.yr} &nbsp;•&nbsp; ${s.cat}`;
+  document.getElementById("pListBtn").onclick = ()=>addPlaylist(id);
+  document.getElementById("pDownBtn").onclick = ()=>addDownload(id);
+  document.getElementById("playerModal").style.display = "block";
+
+  const sTabs = document.getElementById("seasonTabs");
+  const epBox = document.getElementById("epContainer");
+  sTabs.innerHTML = ""; epBox.innerHTML = "";
+
+  if(s.cat==="MOVIES"){
+    vid.src = s.url; vid.play().catch(()=>{});
+  } else {
+    s.seasons.forEach((sec, idx)=>{
+      const b = document.createElement("button");
+      b.className = idx===0 ? "btn-red" : "btn-white";
+      b.innerText = "Season " + sec.s;
+      b.onclick = ()=>loadEps(sec);
+      sTabs.appendChild(b);
+    });
+    loadEps(s.seasons[0]);
+  }
+}
+
+function loadEps(sec){
+  const vid = document.getElementById("vid");
+  const epBox = document.getElementById("epContainer");
+  epBox.innerHTML = sec.eps.map(e=>`
+    <div class="ep-row" onclick="playUrl('${e.u}')">
+      <div><b>${e.t}</b><div style="font-size:.72rem;color:#9ca3af">${e.d}</div></div>
+      <span style="color:#e50914;font-weight:800">&#9654; Play</span>
+    </div>
+  `).join("");
+  playUrl(sec.eps[0].u);
+}
+
+function playUrl(u){
+  const vid = document.getElementById("vid");
+  vid.src = u; vid.play().catch(()=>{});
+}
+
+function closePlayer(){
+  const vid = document.getElementById("vid");
+  vid.pause(); vid.src = "";
+  document.getElementById("playerModal").style.display = "none";
+}
+
+renderHome();
+</script>
+</body>
+</html>
