@@ -6,342 +6,265 @@
 <title>KS Flix</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:#08080a;color:#fff;padding-bottom:84px;overflow-x:hidden}
-  header{position:sticky;top:0;z-index:90;background:rgba(8,8,10,.96);backdrop-filter:blur(12px);padding:12px 4% 10px;border-bottom:1px solid #1c1c24}
-  .brand{text-align:center;font-size:1.85rem;font-weight:900;letter-spacing:1.5px;margin-bottom:10px;cursor:pointer}
-  .brand span{color:#e50914;text-shadow:0 0 18px rgba(229,9,20,.65)}
-  .srch{width:100%;background:#141419;border:1px solid #2a2a35;color:#fff;padding:10px 14px;border-radius:10px;font-size:.88rem;outline:none;margin-bottom:10px}
+  body{background:#070709;color:#fff;overflow-x:hidden}
+  #splash{position:fixed;inset:0;background:#050507;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
+  .sp-ks{font-size:4.2rem;font-weight:900;color:#e50914;letter-spacing:3px;text-shadow:0 0 32px rgba(229,9,20,.85);animation:popIn .8s ease}
+  .sp-flix{font-size:1.15rem;font-weight:800;color:#fff;letter-spacing:8px;margin-top:-6px;text-shadow:0 0 14px rgba(255,255,255,.7);animation:fadeUp 1s ease}
+  @keyframes popIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes fadeUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+  header{position:sticky;top:0;z-index:90;background:rgba(7,7,9,.96);backdrop-filter:blur(12px);padding:12px 4%;border-bottom:1px solid #1b1b22}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .logo-box{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;line-height:1}
+  .logo-ks{font-size:1.85rem;font-weight:900;color:#e50914;letter-spacing:1.5px;text-shadow:0 0 16px rgba(229,9,20,.7)}
+  .logo-flix{font-size:.66rem;font-weight:900;color:#fff;letter-spacing:4.5px;margin-top:2px}
+  .status-pill{background:#121217;border:1px solid #282832;color:#e5e7eb;font-size:.68rem;font-weight:800;padding:6px 12px;border-radius:20px}
+  .status-pill span{color:#e50914}
+  .nav-bar{display:flex;gap:8px;overflow-x:auto;background:#101015;padding:6px;border-radius:30px;border:1px solid #22222b;scrollbar-width:none}
+  .nav-bar::-webkit-scrollbar{display:none}
+  .n-pill{background:transparent;color:#d1d5db;border:none;padding:8px 16px;border-radius:24px;font-size:.78rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:.2s}
+  .n-pill.active{background:#e50914;color:#fff;box-shadow:0 0 16px rgba(229,9,20,.65)}
+  .wrap{padding:16px 4% 10px}
+  .hub-title{border-left:4px solid #e50914;padding-left:10px;font-size:1.15rem;font-weight:900;letter-spacing:.4px;margin-bottom:10px;text-transform:uppercase}
+  .green-badge{display:inline-block;background:rgba(34,197,94,.12);border:1px solid #22c55e;color:#4ade80;font-size:.72rem;font-weight:800;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+  .srch{width:100%;background:#121217;border:1px solid #272732;color:#fff;padding:11px 16px;border-radius:25px;font-size:.86rem;outline:none;margin-bottom:12px}
   .srch:focus{border-color:#e50914}
-  .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-  .cats::-webkit-scrollbar{display:none}
-  .c-pill{background:#111116;color:#e5e7eb;border:1px solid #2b2b36;padding:6px 14px;border-radius:20px;font-size:.75rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:.2s}
-  .c-pill.active{background:#e50914;color:#fff;border-color:#e50914;box-shadow:0 0 12px rgba(229,9,20,.5)}
-  .page{display:none;padding:12px 4%}
-  .page.active{display:block}
-  /* Hero Banner */
-  .hero{border-radius:14px;padding:20px 16px;margin-bottom:20px;background:linear-gradient(135deg,#3a060b 0%,#121218 60%,#1c1917 100%);border:1px solid #2e2e3a;box-shadow:0 6px 24px rgba(0,0,0,.6)}
-  .hero small{color:#e50914;font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.6px}
-  .hero h1{font-size:1.45rem;margin:5px 0 8px;line-height:1.15;color:#fff}
-  .hero-btns{display:flex;gap:10px;align-items:center;margin-top:12px}
-  .btn-red{background:#e50914;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:800;font-size:.82rem;cursor:pointer}
-  .btn-white{background:#fff;color:#08080a;border:none;padding:9px 14px;border-radius:8px;font-weight:800;font-size:.8rem;cursor:pointer}
-  /* Section Headers */
-  .sec-top{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px}
-  .sec-top h2{font-size:1.05rem;font-weight:800;border-left:4px solid #e50914;padding-left:8px;color:#fff}
-  .view-all{color:#e50914;font-size:.8rem;font-weight:800;cursor:pointer}
-  /* Horizontal Scroll Rows */
-  .h-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-  .h-row::-webkit-scrollbar{display:none}
-  /* Trending Top 1-4 */
-  .t-card{flex:0 0 148px;display:flex;align-items:flex-end;cursor:pointer}
-  .t-num{font-size:4.2rem;font-weight:900;line-height:.85;color:transparent;-webkit-text-stroke:2px #e50914;margin-right:-10px;z-index:1}
-  .t-poster{width:115px;height:155px;border-radius:10px;border:1px solid #e50914;padding:10px;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
-  .t-poster b{font-size:.82rem;line-height:1.2;color:#fff}
-  .t-poster span{background:rgba(0,0,0,.8);color:#fff;font-size:.66rem;padding:3px 6px;border-radius:4px;text-align:center;font-weight:700}
-  /* 16:9 Widescreen Cards */
-  .w-card{flex:0 0 188px;background:#121218;border-radius:10px;overflow:hidden;border:1px solid #262630;cursor:pointer}
-  .w-thumb{width:100%;aspect-ratio:16/9;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
-  .w-thumb b{font-size:.84rem;text-shadow:0 2px 6px #000;color:#fff}
-  .w-bot{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#fff}
-  .play-dot{width:24px;height:24px;border-radius:50%;background:#fff;color:#e50914;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900}
-  /* View All 3-Col Grid */
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .g-card{border-radius:9px;overflow:hidden;background:#121218;border:1px solid #262630;cursor:pointer}
-  .g-poster{aspect-ratio:2/3;padding:8px;display:flex;flex-direction:column;justify-content:space-between}
-  .g-tag{background:#e50914;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:4px;width:fit-content;color:#fff}
-  .g-info{padding:6px}
-  .g-info b{font-size:.74rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-  .g-info span{font-size:.65rem;color:#9ca3af}
-  /* Playlist & Downloads */
-  .list-item{display:flex;align-items:center;justify-content:space-between;background:#121218;border:1px solid #262630;padding:11px;border-radius:10px;margin-bottom:10px}
-  .storage-box{background:#121218;border:1px solid #262630;padding:12px;border-radius:10px;margin-bottom:14px;font-size:.8rem}
-  .bar{height:7px;background:#262630;border-radius:6px;margin-top:7px;overflow:hidden}
-  .bar div{width:30%;height:100%;background:#e50914}
-  /* Bottom Nav + Owner */
-  .bottom-wrap{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,14,.98);border-top:1px solid #22222c;z-index:95}
-  .nav-tabs{display:flex;justify-content:space-around;padding:8px 0 4px}
-  .n-tab{background:none;border:none;color:#9ca3af;font-size:.72rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-  .n-tab.active{color:#e50914}
-  .owner-line{text-align:center;font-size:.7rem;color:#fff;padding-bottom:5px;font-weight:800;letter-spacing:.5px}
-  /* Player Modal */
-  .modal{display:none;position:fixed;inset:0;background:#08080a;z-index:200;overflow-y:auto;padding-bottom:30px}
-  .v-box{width:100%;aspect-ratio:16/9;background:#000}
-  video{width:100%;height:100%}
-  .p-body{padding:14px 4%}
-  .ep-row{display:flex;justify-content:space-between;align-items:center;background:#121218;padding:10px 12px;border-radius:8px;margin-top:8px;border:1px solid #262630}
+  .sub-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .f-btn{background:#121217;color:#e5e7eb;border:1px solid #272732;padding:8px 15px;border-radius:22px;font-size:.76rem;font-weight:800;cursor:pointer}
+  .f-btn.active{background:#e50914;color:#fff;border-color:#e50914;box-shadow:0 0 14px rgba(229,9,20,.5)}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .card{background:#111116;border-radius:14px;overflow:hidden;border:1px solid #23232e;cursor:pointer}
+  .poster{aspect-ratio:2/3;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+  .badges{display:flex;gap:5px;flex-wrap:wrap}
+  .b-red{background:#e50914;color:#fff;font-size:.6rem;font-weight:900;padding:3px 7px;border-radius:5px}
+  .b-green{background:#16a34a;color:#fff;font-size:.6rem;font-weight:900;padding:3px 7px;border-radius:5px}
+  .p-title{font-size:.95rem;font-weight:900;text-shadow:0 2px 10px #000;line-height:1.2}
+  .c-foot{padding:9px 10px;background:#0e0e13}
+  .c-foot b{font-size:.82rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-foot span{font-size:.68rem;color:#9ca3af}
+  footer{margin-top:34px;padding:24px 4% 30px;background:#0a0a0e;border-top:1px solid #1d1d26;text-align:center}
+  .f-links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  .f-pill{background:#131319;border:1px solid #24242f;color:#e5e7eb;padding:10px;border-radius:12px;font-size:.76rem;font-weight:800}
+  .dmca-box{background:#121217;border:1px solid #23232e;border-left:4px solid #e50914;padding:14px;border-radius:12px;font-size:.74rem;color:#d1d5db;line-height:1.45;margin-bottom:20px;text-align:left}
+  .owner-footer{font-size:.78rem;font-weight:900;color:#9ca3af;letter-spacing:.8px;text-transform:uppercase;padding-top:10px;border-top:1px solid #1b1b22}
+  .owner-footer span{color:#fff}
+  .top-btn{position:fixed;bottom:18px;right:16px;width:42px;height:42px;border-radius:50%;background:#e50914;color:#fff;border:none;font-size:1.1rem;font-weight:900;box-shadow:0 4px 16px rgba(229,9,20,.65);cursor:pointer;z-index:85}
+  .player-screen{display:none;position:fixed;inset:0;background:#070709;z-index:200;overflow-y:auto;padding:14px 4% 40px}
+  .p-card{background:#111116;border:1px solid #24242f;border-radius:14px;padding:14px;margin-bottom:14px}
+  .p-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .mini-poster{width:64px;height:90px;border-radius:8px;flex-shrink:0}
+  .tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .ready-txt{color:#4ade80;font-size:.74rem;font-weight:800;margin-top:4px}
+  .close-btn{background:#e50914;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:900;font-size:.78rem;cursor:pointer}
+  .ctrl-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .ctrl-lbl{font-size:.72rem;font-weight:900;color:#9ca3af;width:100%;margin-bottom:2px}
+  .srv-btn{background:#16161d;color:#fff;border:1px solid #2b2b36;padding:6px 12px;border-radius:18px;font-size:.72rem;font-weight:800;cursor:pointer}
+  .srv-btn.red{background:#e50914;border-color:#e50914;box-shadow:0 0 10px rgba(229,9,20,.5)}
+  .srv-btn.green{border-color:#22c55e;color:#4ade80;background:rgba(34,197,94,.12)}
+  .v-wrap{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid #262630;margin:12px 0}
+  video, iframe{width:100%;height:100%;border:none}
+  .tip-box{background:#181012;border:1px solid #3b181d;color:#e5e7eb;font-size:.74rem;padding:10px;border-radius:10px;text-align:center;margin-bottom:12px}
+  .ep-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .ep-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ep-chip{background:#14141b;border:1px solid #2b2b36;color:#fff;padding:7px 12px;border-radius:8px;font-size:.76rem;font-weight:800;cursor:pointer}
+  .ep-chip.active{background:#e50914;border-color:#e50914}
 </style>
 </head>
 <body>
 
+<div id="splash"><div class="sp-ks">KS</div><div class="sp-flix">FLIX</div></div>
+
 <header>
-  <div class="brand" onclick="resetHome()"><span>KS</span> FLIX</div>
-  <input type="text" id="srchInput" class="srch" placeholder="Search anime, web series, movies, tv, k-drama..." onkeyup="handleSearch()">
-  <div class="cats">
-    <button class="c-pill active" onclick="setCat('ALL',this)">ALL</button>
-    <button class="c-pill" onclick="setCat('ANIME',this)">ANIME</button>
-    <button class="c-pill" onclick="setCat('WEB SERIES',this)">WEB SERIES</button>
-    <button class="c-pill" onclick="setCat('MOVIES',this)">MOVIES</button>
-    <button class="c-pill" onclick="setCat('TV SHOWS',this)">TV SHOWS</button>
-    <button class="c-pill" onclick="setCat('K-DRAMA',this)">K-DRAMA</button>
+  <div class="top-bar">
+    <div class="logo-box" onclick="setCat('ALL', document.querySelector('.n-pill'))">
+      <span class="logo-ks">KS</span><span class="logo-flix">FLIX</span>
+    </div>
+    <div class="status-pill"><span>&#10033;</span> 144p - 1080p HD</div>
+  </div>
+  <div class="nav-bar">
+    <button class="n-pill active" onclick="setCat('ALL',this)">Home</button>
+    <button class="n-pill" onclick="setCat('ANIME',this)">Anime</button>
+    <button class="n-pill" onclick="setCat('MOVIES',this)">Movies</button>
+    <button class="n-pill" onclick="setCat('WEB SERIES',this)">Web Series</button>
+    <button class="n-pill" onclick="setCat('TV SHOWS',this)">TV Shows</button>
+    <button class="n-pill" onclick="setCat('K-DRAMA',this)">K-Drama</button>
   </div>
 </header>
 
-<!-- 1. HOME SCREEN -->
-<div id="page-home" class="page active">
-  <div class="hero" id="heroBox">
-    <small>KS Flix Exclusive • #1 Trending</small>
-    <h1>SHADOW BLADE CHRONICLES</h1>
-    <div style="font-size:.8rem;color:#e5e7eb">&#9733; 9.4 &nbsp;•&nbsp; 2026 &nbsp;•&nbsp; 4K UHD</div>
-    <div class="hero-btns">
-      <button class="btn-red" onclick="openPlayer(0)">&#9654; WATCH NOW</button>
-      <button class="btn-white" onclick="addPlaylist(0)">+ My List</button>
+<div class="wrap">
+  <div class="hub-title" id="hubHeading">KS FLIX STREAMING HUB</div>
+  <div class="green-badge">Hindi • English • Japanese • Telugu • Korean</div>
+  <input type="text" id="srch" class="srch" placeholder="Search any Anime, Movie, Web Series..." onkeyup="renderCards()">
+  <div class="sub-filters">
+    <button class="f-btn active" onclick="setFilter('ALL',this)">Trending Airing</button>
+    <button class="f-btn" onclick="setFilter('POPULAR',this)">Most Popular</button>
+    <button class="f-btn" onclick="setFilter('MOVIES',this)">Anime Movies</button>
+  </div>
+  <div class="grid-2" id="cardGrid"></div>
+</div>
+
+<footer>
+  <div class="f-links">
+    <div class="f-pill">DMCA Policy</div><div class="f-pill">Legal Disclaimer</div>
+    <div class="f-pill">Sitemap</div><div class="f-pill">Fast Cloud Server</div>
+  </div>
+  <div class="dmca-box"><b>KS FLIX:</b> Premium Destination for Anime, Web Series, Movies &amp; K-Drama. We follow all DMCA guidelines and stream high-speed cloud links.</div>
+  <div class="owner-footer">&copy; 2026 KS FLIX NETWORK | OWNER: <span>KRISHNA S</span></div>
+</footer>
+
+<button class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#94;</button>
+
+<div class="player-screen" id="playerScreen">
+  <div class="p-card">
+    <div class="p-head">
+      <div class="mini-poster" id="pPoster"></div>
+      <div>
+        <div class="tag-row">
+          <span class="b-red" id="pQualTag">1080p HD</span>
+          <span class="b-green" id="pLangTag">HINDI</span>
+          <span class="b-red" id="pEpTag">EPISODE 1</span>
+        </div>
+        <h2 id="pTitle" style="font-size:1.15rem">Title</h2>
+        <div class="ready-txt">&#9679; Ready • Loads in 2-4 Seconds</div>
+      </div>
     </div>
+    <button class="close-btn" onclick="closePlayer()">CLOSE PLAYER</button>
   </div>
-  <div id="homeContent"></div>
-</div>
 
-<!-- 2. VIEW ALL GRID SCREEN -->
-<div id="page-grid" class="page">
-  <div class="sec-top" style="margin-top:4px">
-    <h2 id="gridTitle">Browse All</h2>
-    <span class="view-all" onclick="switchTab('home')">&larr; Back</span>
-  </div>
-  <div class="grid-3" id="gridBox"></div>
-</div>
-
-<!-- 3. PLAYLIST SCREEN -->
-<div id="page-playlist" class="page">
-  <div class="hero">
-    <small>Saved Collection</small>
-    <h1>MY WATCHLIST</h1>
-    <div style="font-size:.78rem;color:#d1d5db">KS Flix Personal Playlist</div>
-  </div>
-  <div class="sec-top"><h2>Saved Shows & Movies</h2></div>
-  <div id="playlistBox"></div>
-</div>
-
-<!-- 4. DOWNLOADS SCREEN -->
-<div id="page-downloads" class="page">
-  <div class="sec-top" style="margin-top:4px">
-    <h2>Offline Downloads</h2>
-    <span style="font-size:.76rem;color:#fff;font-weight:800">&#10003; Ready</span>
-  </div>
-  <div class="storage-box">
-    <div>Device Storage: <b style="color:#e50914">12.4 GB</b> of 128 GB used • 115.6 GB Free</div>
-    <div class="bar"><div></div></div>
-  </div>
-  <div id="downloadBox"></div>
-</div>
-
-<!-- 5. VIDEO PLAYER MODAL -->
-<div class="modal" id="playerModal">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4%;background:#121218;border-bottom:1px solid #262630">
-    <b id="pTitle">Title</b>
-    <button class="btn-red" style="padding:5px 12px" onclick="closePlayer()">Close &#10005;</button>
-  </div>
-  <div class="v-box"><video id="vid" controls playsinline></video></div>
-  <div class="p-body">
-    <div id="pMeta" style="font-size:.8rem;color:#e5e7eb;margin-bottom:10px"></div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button class="btn-red">&#9654; Playing</button>
-      <button class="btn-white" id="pListBtn">+ My List</button>
-      <button class="btn-white" id="pDownBtn">&#8595; Download</button>
+  <div class="p-card">
+    <!-- AUDIO / LANGUAGE BUTTONS -->
+    <div class="ctrl-row">
+      <div class="ctrl-lbl">AUDIO / LANGUAGE:</div>
+      <button class="srv-btn red" onclick="setLang('HINDI',this)">Hindi</button>
+      <button class="srv-btn" onclick="setLang('ENGLISH',this)">English</button>
+      <button class="srv-btn" onclick="setLang('JAPANESE',this)">Japanese</button>
+      <button class="srv-btn" onclick="setLang('TELUGU',this)">Telugu</button>
+      <button class="srv-btn" onclick="setLang('KOREAN',this)">Korean</button>
     </div>
-    <div id="seasonTabs" style="display:flex;gap:8px;margin-bottom:10px"></div>
-    <div id="epContainer"></div>
+
+    <!-- VIDEO QUALITY BUTTONS -->
+    <div class="ctrl-row">
+      <div class="ctrl-lbl">VIDEO QUALITY:</div>
+      <button class="srv-btn" onclick="setQual('144p',this)">144p</button>
+      <button class="srv-btn" onclick="setQual('360p',this)">360p</button>
+      <button class="srv-btn" onclick="setQual('420p',this)">420p</button>
+      <button class="srv-btn" onclick="setQual('720p HD',this)">720p</button>
+      <button class="srv-btn green" onclick="setQual('1080p HD',this)">1080p</button>
+    </div>
+
+    <div class="v-wrap">
+      <video id="vidPlayer" controls playsinline style="display:none"></video>
+      <iframe id="ytPlayer" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="display:none"></iframe>
+    </div>
+
+    <div class="tip-box" id="tipBox">Playing in 1080p HD (Hindi). Video ke andar settings icon se bhi quality badal sakte hain.</div>
+
+    <div class="ep-nav">
+      <button class="srv-btn" style="padding:11px;border-radius:10px" onclick="prevEp()">&laquo; PREVIOUS EPISODE</button>
+      <button class="srv-btn red" style="padding:11px;border-radius:10px" onclick="nextEp()">NEXT EPISODE &raquo;</button>
+    </div>
+
+    <a id="dlLink" href="#" target="_blank" style="display:block;text-align:center;background:#1a1012;border:1px solid #3f181d;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-size:.78rem;font-weight:900">&#9889; OPEN IN EXTERNAL PLAYER / WATCH LINK</a>
+
+    <div style="margin-top:14px;font-size:.78rem;font-weight:800;color:#9ca3af">ALL EPISODES:</div>
+    <div class="ep-list" id="epListBox"></div>
   </div>
 </div>
 
-<!-- BOTTOM NAV + OWNER -->
-<div class="bottom-wrap">
-  <div class="nav-tabs">
-    <button class="n-tab active" id="tab-home" onclick="switchTab('home')"><span>&#127968;</span>Home</button>
-    <button class="n-tab" id="tab-playlist" onclick="switchTab('playlist')"><span>&#127926;</span>Playlist</button>
-    <button class="n-tab" id="tab-search" onclick="focusSearch()"><span>&#128269;</span>Search</button>
-    <button class="n-tab" id="tab-downloads" onclick="switchTab('downloads')"><span>&#8595;</span>Downloads</button>
-  </div>
-  <div class="owner-line">Owner: Krishna S</div>
-</div>
-
+<script src="https://newcontents43-create.github.io/KS-Flix/www/episodes.js"></script>
 <script>
-const shows = [
-  {id:0,title:"Shadow Blade Chronicles",cat:"ANIME",top:1,rat:"9.4",yr:"2026",bg:"linear-gradient(135deg,#7f1d1d,#111118)",seasons:[{s:1,eps:[{t:"1. Awakening",d:"24 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},{t:"2. Crimson Moon",d:"25 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]},{s:2,eps:[{t:"1. Shadow War",d:"26 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"}]}]},
-  {id:1,title:"Delhi Cyber Files",cat:"WEB SERIES",top:2,rat:"9.1",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#09090b)",seasons:[{s:1,eps:[{t:"1. Zero Day",d:"42 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"},{t:"2. Hidden Server",d:"39 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"}]}]},
-  {id:2,title:"Cyber Horizon",cat:"MOVIES",top:3,rat:"8.9",yr:"2026",bg:"linear-gradient(135deg,#450a0a,#18181b)",url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"},
-  {id:3,title:"India's Talent Arena",cat:"TV SHOWS",top:4,rat:"8.8",yr:"2026",bg:"linear-gradient(135deg,#b91c1c,#111118)",seasons:[{s:1,eps:[{t:"1. Grand Premiere",d:"50 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"}]}]},
-  {id:4,title:"Seoul Midnight Love",cat:"K-DRAMA",top:5,rat:"9.5",yr:"2026",bg:"linear-gradient(135deg,#881337,#09090b)",seasons:[{s:1,eps:[{t:"1. First Rain in Seoul",d:"58 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},{t:"2. Secret Promise",d:"60 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]}]},
-  {id:5,title:"Tokyo Neon Drift",cat:"ANIME",top:null,rat:"9.6",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#1e1b4b)",seasons:[{s:1,eps:[{t:"1. First Lap",d:"23 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"}]}]},
-  {id:6,title:"Mirzapur Nightfall",cat:"WEB SERIES",top:null,rat:"9.0",yr:"2025",bg:"linear-gradient(135deg,#7f1d1d,#18181b)",seasons:[{s:1,eps:[{t:"1. Shuruat",d:"45 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"}]}]},
-  {id:7,title:"The Last Strike",cat:"MOVIES",top:null,rat:"8.8",yr:"2026",bg:"linear-gradient(135deg,#3f3f46,#09090b)",url:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"},
-  {id:8,title:"Midnight Comedy Club",cat:"TV SHOWS",top:null,rat:"8.6",yr:"2026",bg:"linear-gradient(135deg,#991b1b,#111118)",seasons:[{s:1,eps:[{t:"1. Opening Night",d:"40 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"}]}]},
-  {id:9,title:"My Demon Heart",cat:"K-DRAMA",top:null,rat:"9.2",yr:"2026",bg:"linear-gradient(135deg,#be123c,#18181b)",seasons:[{s:1,eps:[{t:"1. Fateful Night",d:"55 min",u:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"}]}]}
-];
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const sp = document.getElementById("splash");
+    sp.style.opacity = "0";
+    setTimeout(() => sp.style.display = "none", 600);
+  }, 1400);
+});
 
-let curCat = "ALL";
-let savedPlaylist = [0, 4];
-let downloadedIds = [0, 1, 2];
+let activeCat = "ALL", activeFilter = "ALL", currentShow = null, currentEpIndex = 0;
+let curLang = "HINDI", curQual = "1080p HD";
 
-function resetHome(){
-  const first = document.querySelector(".c-pill");
-  setCat("ALL", first);
+function getYouTubeId(url){
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
 }
-
-function switchTab(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".n-tab").forEach(t=>t.classList.remove("active"));
-  document.getElementById("page-"+name).classList.add("active");
-  const tabBtn = document.getElementById("tab-"+name);
-  if(tabBtn) tabBtn.classList.add("active");
-  if(name==="playlist") renderPlaylist();
-  if(name==="downloads") renderDownloads();
-}
-
-function focusSearch(){
-  switchTab("home");
-  document.querySelectorAll(".n-tab").forEach(t=>t.classList.remove("active"));
-  document.getElementById("tab-search").classList.add("active");
-  document.getElementById("srchInput").focus();
-}
-
 function setCat(cat, btn){
-  curCat = cat;
-  document.querySelectorAll(".c-pill").forEach(b=>b.classList.remove("active"));
+  activeCat = cat;
+  document.querySelectorAll(".n-pill").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  document.getElementById("hubHeading").innerText = (cat==="ALL" ? "KS FLIX STREAMING HUB" : cat + " HUB");
+  renderCards();
+}
+function setFilter(f, btn){
+  activeFilter = f;
+  document.querySelectorAll(".f-btn").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
-  switchTab("home");
-  renderHome();
+  renderCards();
 }
-
-function handleSearch(){
-  switchTab("home");
-  renderHome();
-}
-
-function renderHome(){
-  const box = document.getElementById("homeContent");
-  const q = document.getElementById("srchInput").value.trim().toLowerCase();
-  document.getElementById("heroBox").style.display = (curCat==="ALL" && !q) ? "block" : "none";
-  box.innerHTML = "";
-
-  if(q){
-    const res = shows.filter(s=>s.title.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
-    box.innerHTML = `<div class="sec-top"><h2>Search Results (${res.length})</h2></div><div class="grid-3">${res.map(s=>gridCard(s)).join("")}</div>`;
-    return;
-  }
-
-  if(curCat==="ALL"){
-    const tops = shows.filter(s=>s.top).sort((a,b)=>a.top-b.top);
-    box.innerHTML += `<div class="sec-top"><h2>Trending Top Picks</h2></div><div class="h-row">
-      ${tops.map(s=>`<div class="t-card" onclick="openPlayer(${s.id})"><div class="t-num">${s.top}</div><div class="t-poster" style="background:${s.bg}"><b>${s.title}</b><span>${s.cat}</span></div></div>`).join("")}
-    </div>`;
-  }
-
-  const sections = curCat==="ALL" ? ["ANIME","WEB SERIES","MOVIES","TV SHOWS","K-DRAMA"] : [curCat];
-  sections.forEach(c=>{
-    const items = shows.filter(s=>s.cat===c);
-    box.innerHTML += `<div class="sec-top"><h2>${c}</h2><span class="view-all" onclick="openGrid('${c}')">View All &gt;</span></div>
-    <div class="h-row">${items.map(s=>`<div class="w-card" onclick="openPlayer(${s.id})">
-      <div class="w-thumb" style="background:${s.bg}"><b>${s.title}</b><div class="w-bot"><span>&#9733; ${s.rat}</span><span class="play-dot">&#9654;</span></div></div>
-    </div>`).join("")}</div>`;
+function renderCards(){
+  if(typeof catalog === "undefined") return;
+  const grid = document.getElementById("cardGrid");
+  const q = document.getElementById("srch").value.trim().toLowerCase();
+  let list = catalog.filter(item => {
+    const matchCat = activeCat==="ALL" || item.cat===activeCat;
+    const matchQ = !q || item.title.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+    const matchF = activeFilter==="ALL" || (activeFilter==="POPULAR" && item.popular) || (activeFilter==="MOVIES" && item.cat==="MOVIES");
+    return matchCat && matchQ && matchF;
   });
-}
-
-function gridCard(s){
-  return `<div class="g-card" onclick="openPlayer(${s.id})">
-    <div class="g-poster" style="background:${s.bg}"><span class="g-tag">${s.cat}</span><b style="font-size:.82rem">${s.title}</b></div>
-    <div class="g-info"><b>${s.title}</b><span>${s.yr} • &#9733; ${s.rat}</span></div>
-  </div>`;
-}
-
-function openGrid(cat){
-  document.getElementById("gridTitle").innerText = "All " + cat;
-  const list = shows.filter(s=>s.cat===cat);
-  document.getElementById("gridBox").innerHTML = list.map(s=>gridCard(s)).join("");
-  switchTab("grid");
-}
-
-function addPlaylist(id){
-  if(!savedPlaylist.includes(id)) savedPlaylist.unshift(id);
-  alert("Added to KS Flix Playlist!");
-}
-
-function addDownload(id){
-  if(!downloadedIds.includes(id)) downloadedIds.unshift(id);
-  alert("Saved in Offline Downloads!");
-}
-
-function renderPlaylist(){
-  const box = document.getElementById("playlistBox");
-  box.innerHTML = savedPlaylist.map(id=>{
-    const s = shows[id];
-    return `<div class="list-item" onclick="openPlayer(${s.id})">
-      <div><b>${s.title}</b><div style="font-size:.74rem;color:#9ca3af">${s.cat} • &#9733; ${s.rat}</div></div>
-      <button class="btn-red" style="padding:5px 10px;font-size:.74rem">&#9654; Play</button>
+  grid.innerHTML = list.map(item => {
+    const realIndex = catalog.indexOf(item);
+    return `<div class="card" onclick="openShow(${realIndex})">
+      <div class="poster" style="background:${item.bg}">
+        <div class="badges"><span class="b-red">${item.tag}</span><span class="b-green">${item.episodes.length} EPS</span></div>
+        <div class="p-title">${item.title}</div>
+      </div>
+      <div class="c-foot"><b>${item.title}</b><span>${item.cat} • 144p–1080p</span></div>
     </div>`;
   }).join("");
 }
-
-function renderDownloads(){
-  const box = document.getElementById("downloadBox");
-  box.innerHTML = downloadedIds.map(id=>{
-    const s = shows[id];
-    return `<div class="list-item" onclick="openPlayer(${s.id})">
-      <div><b>${s.title}</b><div style="font-size:.74rem;color:#e5e7eb">&#10003; Downloaded • 1080p Full HD</div></div>
-      <button class="btn-white" style="padding:5px 10px">&#9654;</button>
-    </div>`;
-  }).join("");
+function openShow(idx){
+  currentShow = catalog[idx]; currentEpIndex = 0;
+  document.getElementById("pTitle").innerText = currentShow.title;
+  document.getElementById("pPoster").style.background = currentShow.bg;
+  document.getElementById("playerScreen").style.display = "block";
+  loadEpisode(0);
 }
-
-function openPlayer(id){
-  const s = shows[id];
-  const vid = document.getElementById("vid");
-  document.getElementById("pTitle").innerText = s.title;
-  document.getElementById("pMeta").innerHTML = `&#9733; ${s.rat} &nbsp;•&nbsp; ${s.yr} &nbsp;•&nbsp; ${s.cat}`;
-  document.getElementById("pListBtn").onclick = ()=>addPlaylist(id);
-  document.getElementById("pDownBtn").onclick = ()=>addDownload(id);
-  document.getElementById("playerModal").style.display = "block";
-
-  const sTabs = document.getElementById("seasonTabs");
-  const epBox = document.getElementById("epContainer");
-  sTabs.innerHTML = ""; epBox.innerHTML = "";
-
-  if(s.cat==="MOVIES"){
-    vid.src = s.url; vid.play().catch(()=>{});
+function loadEpisode(epIdx){
+  currentEpIndex = epIdx;
+  const epObj = currentShow.episodes[epIdx];
+  document.getElementById("pEpTag").innerText = "EPISODE " + epObj.ep;
+  document.getElementById("dlLink").href = epObj.url;
+  const vid = document.getElementById("vidPlayer"), yt = document.getElementById("ytPlayer"), ytId = getYouTubeId(epObj.url);
+  if(ytId){
+    vid.pause(); vid.src = ""; vid.style.display = "none";
+    yt.style.display = "block"; yt.src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1&rel=0";
   } else {
-    s.seasons.forEach((sec, idx)=>{
-      const b = document.createElement("button");
-      b.className = idx===0 ? "btn-red" : "btn-white";
-      b.innerText = "Season " + sec.s;
-      b.onclick = ()=>loadEps(sec);
-      sTabs.appendChild(b);
-    });
-    loadEps(s.seasons[0]);
+    yt.src = ""; yt.style.display = "none";
+    vid.style.display = "block"; vid.src = epObj.url; vid.play().catch(()=>{});
   }
+  document.getElementById("epListBox").innerHTML = currentShow.episodes.map((e, i) => `<button class="ep-chip ${i===epIdx?'active':''}" onclick="loadEpisode(${i})">EP ${e.ep}</button>`).join("");
 }
-
-function loadEps(sec){
-  const vid = document.getElementById("vid");
-  const epBox = document.getElementById("epContainer");
-  epBox.innerHTML = sec.eps.map(e=>`
-    <div class="ep-row" onclick="playUrl('${e.u}')">
-      <div><b>${e.t}</b><div style="font-size:.72rem;color:#9ca3af">${e.d}</div></div>
-      <span style="color:#e50914;font-weight:800">&#9654; Play</span>
-    </div>
-  `).join("");
-  playUrl(sec.eps[0].u);
+function setLang(lang, btn){
+  curLang = lang;
+  btn.parentElement.querySelectorAll(".srv-btn").forEach(b=>b.classList.remove("red"));
+  btn.classList.add("red");
+  document.getElementById("pLangTag").innerText = lang;
+  document.getElementById("tipBox").innerText = "Switched to " + curQual + " (" + curLang + ").";
 }
-
-function playUrl(u){
-  const vid = document.getElementById("vid");
-  vid.src = u; vid.play().catch(()=>{});
+function setQual(qual, btn){
+  curQual = qual;
+  btn.parentElement.querySelectorAll(".srv-btn").forEach(b=>b.classList.remove("green"));
+  btn.classList.add("green");
+  document.getElementById("pQualTag").innerText = qual;
+  document.getElementById("tipBox").innerText = "Quality set to " + curQual + " (" + curLang + ").";
 }
-
+function prevEp(){ if(currentEpIndex > 0) loadEpisode(currentEpIndex - 1); }
+function nextEp(){ if(currentEpIndex < currentShow.episodes.length - 1) loadEpisode(currentEpIndex + 1); }
 function closePlayer(){
-  const vid = document.getElementById("vid");
-  vid.pause(); vid.src = "";
-  document.getElementById("playerModal").style.display = "none";
+  const vid = document.getElementById("vidPlayer"), yt = document.getElementById("ytPlayer");
+  vid.pause(); vid.src = ""; yt.src = "";
+  document.getElementById("playerScreen").style.display = "none";
 }
-
-renderHome();
+renderCards();
 </script>
 </body>
 </html>
