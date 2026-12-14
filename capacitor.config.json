@@ -1,0 +1,8 @@
+{
+  "appId": "com.krishnas.ksflix",
+  "appName": "KS Flix",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
