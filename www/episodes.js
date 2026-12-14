@@ -2,9 +2,9 @@ const catalog = [
   {
     title: "The God of High School",
     cat: "ANIME",
-    tag: "MULTI AUDIO • 13 EPS",
+    tag: "SEASON 1 • 13 EPS",
     popular: true,
-    bg: "linear-gradient(135deg,#e50914,#09090b)",
+    bg: "url('https://newcontents43-create.github.io/KS-Flix/IMG_282b2d17-4a1e-4117-9834-7cfe526543b7.jpg') center/cover no-repeat",
     episodes: [
       { ep: 1, url: "https://youtu.be/jSeXcj5y3Ao?si=pUCPNLLL3yaH2P4M" },
       { ep: 2, url: "https://youtu.be/MyniRwS63oQ?si=Ppl859T3P-ASDwxP" },
@@ -54,7 +54,7 @@ const catalog = [
   {
     title: "Seoul Midnight Love",
     cat: "K-DRAMA",
-    tag: "KOREAN / HINDI",
+    tag: "HINDI DUB",
     popular: true,
     bg: "linear-gradient(135deg,#9d174d,#09090b)",
     episodes: [
