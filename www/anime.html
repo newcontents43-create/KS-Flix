@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KS Flix — Anime</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0a0a0a; color: #ffffff; min-height: 100dvh; padding-bottom: 40px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #222; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 21px; font-weight: 900; color: #ffffff; text-decoration: none; }
+    .logo span { color: #e50914; }
+    .page-tag { font-size: 12px; font-weight: 700; color: #ffffff; background: #1e1e1e; padding: 5px 12px; border-radius: 99px; border: 1px solid #333; }
+
+    .nav-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; max-width: 960px; margin: 0 auto;
+    }
+    .nav-link {
+      background: #161616; border: 1px solid #2c2c2c; color: #d4d4d4; text-decoration: none;
+      padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .nav-link.active { background: #ffffff; color: #0a0a0a; border-color: #ffffff; }
+
+    .controls { padding: 10px 16px 6px; max-width: 960px; margin: 0 auto; }
+    .search-box {
+      width: 100%; background: #161616; border: 1px solid #333; color: #fff;
+      padding: 11px 14px; border-radius: 12px; font-size: 14.5px; outline: none;
+    }
+    .search-box:focus { border-color: #ffffff; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px; padding: 14px 16px; max-width: 960px; margin: 0 auto;
+    }
+    .card {
+      background: #141414; border: 1px solid #262626; border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:active { transform: scale(0.98); border-color: #ffffff; }
+    .badge {
+      align-self: flex-start; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px; background: #262626; color: #e5e5e5; margin-bottom: 10px;
+    }
+    .card h3 { font-size: 15px; line-height: 1.35; color: #ffffff; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #9ca3af; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94);
+      display: none; flex-direction: column; z-index: 500; overflow-y: auto;
+    }
+    .modal-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid #222; background: #0d0d0d;
+    }
+    .modal-top h2 { font-size: 15.5px; color: #fff; }
+    .close-btn {
+      background: #262626; border: none; color: #fff; width: 32px; height: 32px;
+      border-radius: 50%; font-size: 16px; cursor: pointer;
+    }
+    .player-wrap {
+      width: 100%; max-width: 880px; margin: 14px auto 0; aspect-ratio: 16 / 9; background: #000;
+    }
+    .player-wrap iframe { width: 100%; height: 100%; border: none; }
+
+    .ep-section { max-width: 880px; width: 100%; margin: 0 auto; padding: 16px; }
+    .ep-section h4 { font-size: 13.5px; color: #a3a3a3; margin-bottom: 10px; }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; }
+    .ep-btn {
+      background: #1a1a1a; border: 1px solid #333; color: #fff;
+      padding: 10px 8px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .ep-btn.playing { background: #ffffff; color: #0a0a0a; border-color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">KS <span>FLIX</span></a>
+    <div class="page-tag">🎌 Anime</div>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="movies.html" class="nav-link">Movies</a>
+    <a href="bollywood.html" class="nav-link">Bollywood</a>
+    <a href="anime.html" class="nav-link active">Anime</a>
+    <a href="webseries.html" class="nav-link">Web Series</a>
+  </nav>
+
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="Search Anime..." oninput="renderAnime()" />
+  </div>
+
+  <main class="grid" id="animeGrid"></main>
+
+  <div class="modal" id="watchModal">
+    <div class="modal-top">
+      <h2 id="modalTitle">Now Playing</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="player-wrap">
+      <iframe id="videoFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    </div>
+    <div class="ep-section">
+      <h4>Select Episode</h4>
+      <div class="ep-grid" id="epGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const ANIME_LIST = [
+      {
+        title: "Blue Box (Season 1)",
+        lang: "Hindi • English • Tamil • Telugu • Japanese",
+        episodes: [
+          { name: "S01E01", code: "kx0wshlxo1m9" },
+          { name: "S01E02", code: "0xp00ogbjam0" },
+          { name: "S01E03", code: "04iwby5tpbm4" },
+          { name: "S01E04", code: "onp4hl3napue" },
+          { name: "S01E05", code: "fit116l3muz9" },
+          { name: "S01E06", code: "m3a3gb0f6ndk" },
+          { name: "S01E07", code: "eymmfoffp44e" },
+          { name: "S01E08", code: "jkcf486xm5sm" },
+          { name: "S01E09", code: "zj3sw3jqo23g" }
+        ]
+      },
+      {
+        title: "I'm Dating a Dark Summoner (Season 1)",
+        lang: "Japanese (ESub)",
+        episodes: [
+          { name: "S01E01", code: "f0ng2616jznj" },
+          { name: "S01E02", code: "k3wdcw5at2kf" },
+          { name: "S01E03", code: "a8moc1tegn0r" },
+          { name: "S01E04", code: "jv031z2kgh2v" }
+        ]
+      },
+      {
+        title: "The Ramparts Of Ice (Season 1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "kidbbda6r9l" },
+          { name: "S01E02", code: "64vmi9w68rfv" },
+          { name: "S01E03", code: "25mn09xegob2" },
+          { name: "S01E04", code: "wwhymqddoqge" },
+          { name: "S01E05", code: "nw4ouk31qsqz" },
+          { name: "S01E06", code: "udcjbkm577o0" },
+          { name: "S01E07", code: "7jepnrfoxu69" },
+          { name: "S01E08", code: "ky9ah75c96u3" },
+          { name: "S01E09", code: "kumj0xyq2lx6" },
+          { name: "S01E10", code: "7x9xdv4zzwv7" },
+          { name: "S01E11", code: "f4y6gijlz8i8" },
+          { name: "S01E12", code: "9d3zvbjfzaor" },
+          { name: "S01E13", code: "oej657yg5gp0" },
+          { name: "S01E14", code: "do7c1xn1q4ue" }
+        ]
+      },
+      {
+        title: "Demon Slayer: Kimetsu no Yaiba (S1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E03", code: "2695t63lwa98" },
+          { name: "S01E04", code: "k1jc4y7v1a16" },
+          { name: "S01E05", code: "jq2rsoyf2xrh" },
+          { name: "S01E06", code: "wcl7tjwe7gnc" },
+          { name: "S01E07", code: "dsdvmz78815w" },
+          { name: "S01E08", code: "sj47uy933byj" },
+          { name: "S01E09", code: "s6jm17djyin0" },
+          { name: "S01E10", code: "5ai0rufe1mep" },
+          { name: "Arc E01", code: "1yg75efwi6yz" },
+          { name: "Arc E02", code: "yn98hihst0nx" }
+        ]
+      },
+      {
+        title: "Jujutsu Kaisen (Season 1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "ed0tjhjis84g" },
+          { name: "S01E02", code: "27g9daodo7hq" },
+          { name: "S01E03", code: "z6xrio8r9g3e" },
+          { name: "S01E04", code: "4up4agxdd9cp" },
+          { name: "S01E05", code: "pcflx8ftugd8" }
+        ]
+      },
+      {
+        title: "Naruto (Season 1)",
+        lang: "Hindi • English • Japanese • Tamil • Telugu",
+        episodes: [
+          { name: "S01E01", code: "a9f1u27m9tbc" },
+          { name: "S01E02", code: "le4hexkxqcgd" },
+          { name: "S01E03", code: "tjj8cv5bqimc" },
+          { name: "S01E04", code: "ml0houf1z37d" },
+          { name: "S01E05", code: "9ma614g40mjf" },
+          { name: "S01E06", code: "7gu0fqz22z5m" },
+          { name: "S01E07", code: "yo05xz6x674o" }
+        ]
+      },
+      {
+        title: "Naruto Shippuden",
+        lang: "Multi-Audio (Hindi/English/Japanese)",
+        episodes: [
+          { name: "S01E01", code: "eemx0de9ifme" },
+          { name: "Ep 00", code: "17ztl5yxxw20" },
+          { name: "Ep 002", code: "leucmyfi7yma" },
+          { name: "Ep 003", code: "s0s13f9k4ep4" }
+        ]
+      },
+      {
+        title: "Classroom of the Elite (Season 4)",
+        lang: "Hindi Dub",
+        episodes: [
+          { name: "S04E01", code: "ax6kutoom1dr" },
+          { name: "S04E02", code: "gp3i1ohmqczk" },
+          { name: "S04E03", code: "vv6wnx0qk14m" },
+          { name: "S04E04", code: "psra3mmoxm1h" },
+          { name: "S04E05", code: "0w73x4e4hfij" },
+          { name: "S04E06", code: "ibv5v1pq3e4q" },
+          { name: "S04E07", code: "2ntu2fvylvf6" },
+          { name: "S04E08", code: "tn17u1tit66f" },
+          { name: "S04E09", code: "wbais57j84jg" },
+          { name: "S04E10", code: "1gm44fzlcqhm" },
+          { name: "S04E11", code: "hk4w7jyrm6yt" },
+          { name: "S04E12", code: "xa7roxejvieq" },
+          { name: "S04E13", code: "y7wv2s3iz8jz" },
+          { name: "S04E14", code: "fftr4a6u6xd5" },
+          { name: "S04E15", code: "yg0smnjktga9" },
+          { name: "S04E16", code: "0waql7xp1a8s" }
+        ]
+      },
+      {
+        title: "Tokyo Revengers (Season 1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "apgnc5gpbgyk" },
+          { name: "S01E02", code: "x2uqruv0oc8p" },
+          { name: "S01E03", code: "05xf8lmn93d8" },
+          { name: "S01E04", code: "3nnoranis829" },
+          { name: "S01E05", code: "cavk0z3597li" }
+        ]
+      },
+      {
+        title: "Witch Hat Atelier (Season 1)",
+        lang: "Hindi • Japanese",
+        episodes: [
+          { name: "S01E00", code: "f7svastozerc" },
+          { name: "S01E02", code: "7gwx0kl3tfhq" },
+          { name: "S01E03", code: "xq3l7i4hxoup" },
+          { name: "S01E04", code: "xizb2z9i61re" },
+          { name: "S01E05", code: "gwrffs4unm5p" },
+          { name: "S01E06", code: "h63zizyvly12" },
+          { name: "S01E07", code: "mt57f15mo0f0" }
+        ]
+      },
+      {
+        title: "Bleach (Season 1)",
+        lang: "Hindi • Japanese",
+        episodes: [
+          { name: "S01E01", code: "59w6qtyj2i2l" },
+          { name: "S01E02", code: "hd3eb5hikz0d" },
+          { name: "S01E03", code: "xthdhvatt3hj" },
+          { name: "S01E04", code: "dem06xm09f5h" },
+          { name: "S01E05", code: "oevizcppws2y" }
+        ]
+      },
+      {
+        title: "Chainsaw Man (Season 1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "w4k2pg4fh3pt" },
+          { name: "S01E02", code: "rhq0nf1kn880" },
+          { name: "Next Ep", code: "2u1ke5xud4w8" }
+        ]
+      },
+      {
+        title: "Clevatess (Season 1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "7un0rzc7k3ma" },
+          { name: "S01E02", code: "wyaca1xaktkl" },
+          { name: "S01E05", code: "c4vvq9w7l5z2" }
+        ]
+      },
+      {
+        title: "The Exiled Heavy Knight (S1)",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "bnuspbpxo5dw" }
+        ]
+      }
+    ];
+
+    function renderAnime() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("animeGrid");
+      const list = ANIME_LIST.filter(a => a.title.toLowerCase().includes(q) || a.lang.toLowerCase().includes(q));
+
+      grid.innerHTML = list.map(item => {
+        const realIdx = ANIME_LIST.indexOf(item);
+        return `
+          <div class="card" onclick="openAnime(${realIdx})">
+            <div>
+              <div class="badge">Anime</div>
+              <h3>${item.title}</h3>
+            </div>
+            <p>${item.episodes.length} Episodes • ${item.lang}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAnime(idx) {
+      const item = ANIME_LIST[idx];
+      const epGrid = document.getElementById("epGrid");
+      epGrid.innerHTML = item.episodes.map((ep, eIdx) => `
+        <button class="ep-btn ${eIdx === 0 ? 'playing' : ''}" onclick="selectEp(${idx}, ${eIdx}, this)">
+          ${ep.name}
+        </button>
+      `).join("");
+
+      document.getElementById("modalTitle").textContent = `${item.title} — ${item.episodes[0].name}`;
+      playStream(item.episodes[0].code);
+      document.getElementById("watchModal").style.display = "flex";
+    }
+
+    function selectEp(itemIdx, epIdx, btn) {
+      const item = ANIME_LIST[itemIdx];
+      const ep = item.episodes[epIdx];
+      document.querySelectorAll(".ep-btn").forEach(b => b.classList.remove("playing"));
+      btn.classList.add("playing");
+      document.getElementById("modalTitle").textContent = `${item.title} — ${ep.name}`;
+      playStream(ep.code);
+    }
+
+    function playStream(code) {
+      document.getElementById("videoFrame").src = `https://earnvids.com/e/${code}`;
+    }
+
+    function closeModal() {
+      document.getElementById("videoFrame").src = "";
+      document.getElementById("watchModal").style.display = "none";
+    }
+
+    renderAnime();
+  </script>
+</body>
+</html>
