@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KS Flix — Bollywood</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #0a0a0a; color: #ffffff; min-height: 100dvh; padding-bottom: 40px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #222; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 21px; font-weight: 900; color: #ffffff; text-decoration: none; }
+    .logo span { color: #e50914; }
+    .page-tag { font-size: 12px; font-weight: 700; color: #ffffff; background: #1e1e1e; padding: 5px 12px; border-radius: 99px; border: 1px solid #333; }
+
+    .nav-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; max-width: 960px; margin: 0 auto;
+    }
+    .nav-link {
+      background: #161616; border: 1px solid #2c2c2c; color: #d4d4d4; text-decoration: none;
+      padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+    .nav-link.active { background: #ffffff; color: #0a0a0a; border-color: #ffffff; }
+
+    .controls { padding: 10px 16px 6px; max-width: 960px; margin: 0 auto; }
+    .search-box {
+      width: 100%; background: #161616; border: 1px solid #333; color: #fff;
+      padding: 11px 14px; border-radius: 12px; font-size: 14.5px; outline: none;
+    }
+    .search-box:focus { border-color: #ffffff; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px; padding: 14px 16px; max-width: 960px; margin: 0 auto;
+    }
+    .card {
+      background: #141414; border: 1px solid #262626; border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:active { transform: scale(0.98); border-color: #ffffff; }
+    .badge {
+      align-self: flex-start; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px; background: #262626; color: #e5e5e5; margin-bottom: 10px;
+    }
+    .card h3 { font-size: 15px; line-height: 1.35; color: #ffffff; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #9ca3af; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94);
+      display: none; flex-direction: column; z-index: 500;
+    }
+    .modal-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid #222; background: #0d0d0d;
+    }
+    .modal-top h2 { font-size: 16px; color: #fff; }
+    .close-btn {
+      background: #262626; border: none; color: #fff; width: 32px; height: 32px;
+      border-radius: 50%; font-size: 16px; cursor: pointer;
+    }
+    .player-wrap {
+      width: 100%; max-width: 880px; margin: auto; aspect-ratio: 16 / 9; background: #000;
+    }
+    .player-wrap iframe { width: 100%; height: 100%; border: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">KS <span>FLIX</span></a>
+    <div class="page-tag">🇮🇳 Bollywood</div>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="movies.html" class="nav-link">Movies</a>
+    <a href="bollywood.html" class="nav-link active">Bollywood</a>
+    <a href="anime.html" class="nav-link">Anime</a>
+    <a href="webseries.html" class="nav-link">Web Series</a>
+  </nav>
+
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-box" placeholder="Search Bollywood Movies..." oninput="renderBollywood()" />
+  </div>
+
+  <main class="grid" id="bollyGrid"></main>
+
+  <div class="modal" id="watchModal">
+    <div class="modal-top">
+      <h2 id="modalTitle">Now Playing</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="player-wrap">
+      <iframe id="videoFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const BOLLYWOOD = [
+      { title: "Drishyam - The Conclusion (2026)", lang: "Hindi • 720p WEB-DL", code: "v1j4ey9l8pac" },
+      { title: "Dhamaal 4 (2026)", lang: "Hindi • 720p WEB-DL", code: "pyw59uoqxsqi" },
+      { title: "Alpha (2026)", lang: "Hindi • 720p HEVC", code: "pb5yxkr0r2qi" },
+      { title: "Cocktail 2 (2026)", lang: "Hindi • 720p HEVC", code: "fp2lc63ddgc6" },
+      { title: "Hai Jawani Toh Ishq Hona Hai (2026)", lang: "Hindi • 720p HEVC", code: "nn9php9cvt1f" },
+      { title: "Do Deewane Seher Mein (2026)", lang: "Hindi • 720p HEVC", code: "ncnuxez496st" },
+      { title: "Dacoit - A Love Story (2026)", lang: "Hindi • 720p WEB-DL", code: "jr1qz594w4ew" },
+      { title: "Governor (2026)", lang: "Hindi • 720p WEB-DL", code: "906bhg5der2o" },
+      { title: "Maa Behen (2026)", lang: "Hindi • 720p WEB-DL", code: "9fjn19nndrwo" },
+      { title: "Raaz 3 (2012)", lang: "Hindi • 720p WEB-DL", code: "9niq71gixu4h" }
+    ];
+
+    function renderBollywood() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("bollyGrid");
+      const list = BOLLYWOOD.filter(m => m.title.toLowerCase().includes(q) || m.lang.toLowerCase().includes(q));
+
+      grid.innerHTML = list.map(m => `
+        <div class="card" onclick="playMovie('${m.title.replace(/'/g, "\\'")}', '${m.code}')">
+          <div>
+            <div class="badge">Bollywood</div>
+            <h3>${m.title}</h3>
+          </div>
+          <p>${m.lang}</p>
+        </div>
+      `).join("");
+    }
+
+    function playMovie(title, code) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("videoFrame").src = `https://earnvids.com/e/${code}`;
+      document.getElementById("watchModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("videoFrame").src = "";
+      document.getElementById("watchModal").style.display = "none";
+    }
+
+    renderBollywood();
+  </script>
+</body>
+</html>
