@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KissXx — Anime, Web Series, Bollywood & Hollywood</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #07070a;
+      color: #ffffff;
+      min-height: 100dvh;
+      padding-bottom: 50px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle Winter & Cherry Blossom Background Canvas (Behind Content) */
+    #seasonCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    /* Ambient Soft Glow */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 480px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.14) 0%, rgba(229, 9, 20, 0.12) 45%, rgba(7, 7, 10, 0) 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 14, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+    }
+
+    .logo span {
+      color: #e50914;
+      text-shadow: 0 0 14px rgba(229, 9, 20, 0.55);
+    }
+
+    .season-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: rgba(244, 114, 182, 0.14);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .ceo-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #d4d4d8;
+      background: rgba(20, 20, 24, 0.9);
+      border: 1px solid #27272a;
+      padding: 5px 11px;
+      border-radius: 99px;
+    }
+
+    /* Hero Spotlight Banner */
+    .hero {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 14px auto 6px;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, rgba(23, 23, 29, 0.92) 0%, rgba(15, 15, 19, 0.92) 60%, rgba(36, 14, 24, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .hero-text p {
+      font-size: 12.5px;
+      color: #a1a1aa;
+      line-height: 1.4;
+    }
+
+    .hero-stat {
+      background: #ffffff;
+      color: #09090b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 13px;
+      border-radius: 12px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.18);
+    }
+
+    /* Search & Category Tabs */
+    .controls {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px 6px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: rgba(18, 18, 22, 0.92);
+      border: 1px solid #27272a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: #f472b6;
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: rgba(20, 20, 24, 0.92);
+      border: 1px solid #27272a;
+      color: #d4d4d8;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: #e50914;
+      color: #ffffff;
+      border-color: #e50914;
+      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
+    }
+
+    /* Section Header */
+    .section-bar {
+      position: relative;
+      z-index: 2;
+      max-width: 1040px;
+      margin: 6px auto 0;
+      padding: 4px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #a1a1aa;
+    }
+
+    /* Content Grid (Above Background Snow/Blossom) */
+    .grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+      gap: 12px;
+      padding: 10px 16px 20px;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 22, 27, 0.94) 0%, rgba(16, 16, 20, 0.96) 100%);
+      border: 1px solid #24242b;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 138px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:active {
+      transform: scale(0.97);
+      border-color: #e50914;
+      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge.anime { background: rgba(229, 9, 20, 0.18); color: #ff5c66; }
+    .badge.series { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .badge.bollywood { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge.hollywood { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+
+    .play-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 11.5px;
+      color: #9ca3af;
+      line-height: 1.35;
+    }
+
+    /* Fullscreen Video Player & Episode Drawer */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.96);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      z-index: 999;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #222228;
+      background: #0b0b0e;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .modal-top h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .close-btn {
+      background: #e50914;
+      border: none;
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .player-wrap {
+      width: 100%;
+      max-width: 900px;
+      margin: 14px auto 0;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-top: 1px solid #222;
+      border-bottom: 1px solid #222;
+    }
+
+    .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .ep-section {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .ep-section h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+
+    .ep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+    }
+
+    .ep-btn {
+      background: #16161c;
+      border: 1px solid #2c2c35;
+      color: #f4f4f5;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ep-btn.playing {
+      background: #e50914;
+      color: #ffffff;
+      border-color: #e50914;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 11.5px;
+      color: #71717a;
+      padding: 18px 16px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Winter Snow & Cherry Blossom Canvas -->
+  <canvas id="seasonCanvas"></canvas>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-wrap">
+      <div class="logo">Kiss<span>Xx</span></div>
+      <span class="season-pill">❄️ Winter 🌸</span>
+    </div>
+    <div class="ceo-badge">Owner: Krishna S</div>
+  </header>
+
+  <!-- Spotlight Banner -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-text">
+        <h1>Unlimited Entertainment</h1>
+        <p>Anime, Web Series, Bollywood & Hollywood Movies — Direct Stream</p>
+      </div>
+      <div class="hero-stat" id="totalCountBadge">36 Titles</div>
+    </div>
+  </section>
+
+  <!-- Search & Category Filters -->
+  <div class="controls">
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search Anime, Web Series, Bollywood, Hollywood..."
+        oninput="renderCatalog()"
+      />
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="tab-btn" onclick="setFilter('anime', this)">Anime</button>
+      <button class="tab-btn" onclick="setFilter('series', this)">Web Series</button>
+      <button class="tab-btn" onclick="setFilter('bollywood', this)">Bollywood</button>
+      <button class="tab-btn" onclick="setFilter('hollywood', this)">Hollywood</button>
+    </div>
+  </div>
+
+  <div class="section-bar">
+    <span id="currentCatLabel">Showing All Titles</span>
+    <span id="shownCountLabel"></span>
+  </div>
+
+  <!-- Cards Grid -->
+  <main class="grid" id="catalogGrid"></main>
+
+  <footer>KissXx Streaming Platform • Created by Krishna S</footer>
+
+  <!-- Built-in Video Player Modal -->
+  <div class="modal" id="watchModal">
+    <div class="modal-top">
+      <h2 id="modalTitle">Now Playing</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="player-wrap">
+      <iframe id="videoFrame" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    </div>
+    <div class="ep-section" id="epSection">
+      <h4>Select Episode</h4>
+      <div class="ep-grid" id="epGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    // ================= SUBTLE BACKGROUND WINTER SNOW & CHERRY BLOSSOM =================
+    (function initSeasonEffect() {
+      const canvas = document.getElementById("seasonCanvas");
+      const ctx = canvas.getContext("2d");
+      let w, h, particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Low count (32 particles total) so it stays soft and behind content
+      const COUNT = 32;
+      for (let i = 0; i < COUNT; i++) {
+        const isBlossom = i % 2 === 0; // Half snow, half cherry blossom
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: isBlossom ? (Math.random() * 2.6 + 2.2) : (Math.random() * 1.8 + 1.0),
+          speedY: Math.random() * 0.65 + 0.35,
+          speedX: (Math.random() - 0.5) * 0.45,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.02,
+          alpha: Math.random() * 0.38 + 0.22,
+          isBlossom
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let p of particles) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.angle) * 0.25;
+          p.angle += p.spin;
+
+          if (p.y > h + 10) {
+            p.y = -10;
+            p.x = Math.random() * w;
+          }
+          if (p.x > w + 10) p.x = -10;
+          if (p.x < -10) p.x = w + 10;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.globalAlpha = p.alpha;
+
+          if (p.isBlossom) {
+            // Soft Cherry Blossom Petal
+            ctx.fillStyle = "#f9a8d4";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.35, p.r * 0.75, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Soft Winter Snowflake
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // ================= CATALOG DATA =================
+    const CATALOG = [
+      // ANIME
+      {
+        title: "Blue Box (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Tamil • Telugu • Japanese",
+        episodes: [
+          { name: "S01E01", code: "kx0wshlxo1m9" },
+          { name: "S01E02", code: "0xp00ogbjam0" },
+          { name: "S01E03", code: "04iwby5tpbm4" },
+          { name: "S01E04", code: "onp4hl3napue" },
+          { name: "S01E05", code: "fit116l3muz9" },
+          { name: "S01E06", code: "m3a3gb0f6ndk" },
+          { name: "S01E07", code: "eymmfoffp44e" },
+          { name: "S01E08", code: "jkcf486xm5sm" },
+          { name: "S01E09", code: "zj3sw3jqo23g" }
+        ]
+      },
+      {
+        title: "Demon Slayer: Kimetsu no Yaiba (S1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E03", code: "2695t63lwa98" },
+          { name: "S01E04", code: "k1jc4y7v1a16" },
+          { name: "S01E05", code: "jq2rsoyf2xrh" },
+          { name: "S01E06", code: "wcl7tjwe7gnc" },
+          { name: "S01E07", code: "dsdvmz78815w" },
+          { name: "S01E08", code: "sj47uy933byj" },
+          { name: "S01E09", code: "s6jm17djyin0" },
+          { name: "S01E10", code: "5ai0rufe1mep" },
+          { name: "Arc E01", code: "1yg75efwi6yz" },
+          { name: "Arc E02", code: "yn98hihst0nx" }
+        ]
+      },
+      {
+        title: "Jujutsu Kaisen (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "ed0tjhjis84g" },
+          { name: "S01E02", code: "27g9daodo7hq" },
+          { name: "S01E03", code: "z6xrio8r9g3e" },
+          { name: "S01E04", code: "4up4agxdd9cp" },
+          { name: "S01E05", code: "pcflx8ftugd8" }
+        ]
+      },
+      {
+        title: "Naruto (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese • Tamil • Telugu",
+        episodes: [
+          { name: "S01E01", code: "a9f1u27m9tbc" },
+          { name: "S01E02", code: "le4hexkxqcgd" },
+          { name: "S01E03", code: "tjj8cv5bqimc" },
+          { name: "S01E04", code: "ml0houf1z37d" },
+          { name: "S01E05", code: "9ma614g40mjf" },
+          { name: "S01E06", code: "7gu0fqz22z5m" },
+          { name: "S01E07", code: "yo05xz6x674o" }
+        ]
+      },
+      {
+        title: "Naruto Shippuden",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "eemx0de9ifme" },
+          { name: "Ep 00", code: "17ztl5yxxw20" },
+          { name: "Ep 002", code: "leucmyfi7yma" },
+          { name: "Ep 003", code: "s0s13f9k4ep4" }
+        ]
+      },
+      {
+        title: "Classroom of the Elite (Season 4)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi Dub",
+        episodes: [
+          { name: "S04E01", code: "ax6kutoom1dr" },
+          { name: "S04E02", code: "gp3i1ohmqczk" },
+          { name: "S04E03", code: "vv6wnx0qk14m" },
+          { name: "S04E04", code: "psra3mmoxm1h" },
+          { name: "S04E05", code: "0w73x4e4hfij" },
+          { name: "S04E06", code: "ibv5v1pq3e4q" },
+          { name: "S04E07", code: "2ntu2fvylvf6" },
+          { name: "S04E08", code: "tn17u1tit66f" },
+          { name: "S04E09", code: "wbais57j84jg" },
+          { name: "S04E10", code: "1gm44fzlcqhm" },
+          { name: "S04E11", code: "hk4w7jyrm6yt" },
+          { name: "S04E12", code: "xa7roxejvieq" },
+          { name: "S04E13", code: "y7wv2s3iz8jz" },
+          { name: "S04E14", code: "fftr4a6u6xd5" },
+          { name: "S04E15", code: "yg0smnjktga9" },
+          { name: "S04E16", code: "0waql7xp1a8s" }
+        ]
+      },
+      {
+        title: "The Ramparts Of Ice (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "kidbbda6r9l" },
+          { name: "S01E02", code: "64vmi9w68rfv" },
+          { name: "S01E03", code: "25mn09xegob2" },
+          { name: "S01E04", code: "wwhymqddoqge" },
+          { name: "S01E05", code: "nw4ouk31qsqz" },
+          { name: "S01E06", code: "udcjbkm577o0" },
+          { name: "S01E07", code: "7jepnrfoxu69" },
+          { name: "S01E08", code: "ky9ah75c96u3" },
+          { name: "S01E09", code: "kumj0xyq2lx6" },
+          { name: "S01E10", code: "7x9xdv4zzwv7" },
+          { name: "S01E11", code: "f4y6gijlz8i8" },
+          { name: "S01E12", code: "9d3zvbjfzaor" },
+          { name: "S01E13", code: "oej657yg5gp0" },
+          { name: "S01E14", code: "do7c1xn1q4ue" }
+        ]
+      },
+      {
+        title: "I'm Dating a Dark Summoner (S1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Japanese (ESub)",
+        episodes: [
+          { name: "S01E01", code: "f0ng2616jznj" },
+          { name: "S01E02", code: "k3wdcw5at2kf" },
+          { name: "S01E03", code: "a8moc1tegn0r" },
+          { name: "S01E04", code: "jv031z2kgh2v" }
+        ]
+      },
+      {
+        title: "Tokyo Revengers (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "apgnc5gpbgyk" },
+          { name: "S01E02", code: "x2uqruv0oc8p" },
+          { name: "S01E03", code: "05xf8lmn93d8" },
+          { name: "S01E04", code: "3nnoranis829" },
+          { name: "S01E05", code: "cavk0z3597li" }
+        ]
+      },
+      {
+        title: "Witch Hat Atelier (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • Japanese",
+        episodes: [
+          { name: "S01E00", code: "f7svastozerc" },
+          { name: "S01E02", code: "7gwx0kl3tfhq" },
+          { name: "S01E03", code: "xq3l7i4hxoup" },
+          { name: "S01E04", code: "xizb2z9i61re" },
+          { name: "S01E05", code: "gwrffs4unm5p" },
+          { name: "S01E06", code: "h63zizyvly12" },
+          { name: "S01E07", code: "mt57f15mo0f0" }
+        ]
+      },
+      {
+        title: "Bleach (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • Japanese",
+        episodes: [
+          { name: "S01E01", code: "59w6qtyj2i2l" },
+          { name: "S01E02", code: "hd3eb5hikz0d" },
+          { name: "S01E03", code: "xthdhvatt3hj" },
+          { name: "S01E04", code: "dem06xm09f5h" },
+          { name: "S01E05", code: "oevizcppws2y" }
+        ]
+      },
+      {
+        title: "Chainsaw Man (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "w4k2pg4fh3pt" },
+          { name: "S01E02", code: "rhq0nf1kn880" },
+          { name: "Next Ep", code: "2u1ke5xud4w8" }
+        ]
+      },
+      {
+        title: "Clevatess (Season 1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "7un0rzc7k3ma" },
+          { name: "S01E02", code: "wyaca1xaktkl" },
+          { name: "S01E05", code: "c4vvq9w7l5z2" }
+        ]
+      },
+      {
+        title: "The Exiled Heavy Knight (S1)",
+        type: "anime",
+        label: "Anime",
+        lang: "Hindi • English • Japanese",
+        episodes: [
+          { name: "S01E01", code: "bnuspbpxo5dw" }
+        ]
+      },
+
+      // WEB SERIES
+      {
+        title: "Weak Hero (Season 1)",
+        type: "series",
+        label: "Web Series",
+        lang: "Hindi • English • Korean",
+        episodes: [
+          { name: "S01E02", code: "hv5bqeo5ezp5" },
+          { name: "S01E04", code: "dkarnjh3goqn" },
+          { name: "S01E05", code: "74baoc6utf8j" },
+          { name: "S01E06", code: "kgu1p3tour8t" },
+          { name: "S01E07", code: "b8r17mo0k1wl" },
+          { name: "S01E08", code: "d6x2jmocflhq" }
+        ]
+      },
+      {
+        title: "100 Days of Deception (S1)",
+        type: "series",
+        label: "Web Series",
+        lang: "Korean (ESub)",
+        episodes: [
+          { name: "S01E01", code: "oc3e654538hj" },
+          { name: "S01E02", code: "1pfhfslkr8mv" },
+          { name: "S01E03", code: "50jwkzfy3yfy" },
+          { name: "S01E04", code: "77wbmaglbvxg" },
+          { name: "S01E05", code: "89rfn0xrrrlv" },
+          { name: "S01E06", code: "be7zjd5h2vsm" }
+        ]
+      },
+
+      // BOLLYWOOD
+      { title: "Drishyam - The Conclusion (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "v1j4ey9l8pac" },
+      { title: "Dhamaal 4 (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "pyw59uoqxsqi" },
+      { title: "Alpha (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p HEVC", code: "pb5yxkr0r2qi" },
+      { title: "Cocktail 2 (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p HEVC", code: "fp2lc63ddgc6" },
+      { title: "Hai Jawani Toh Ishq Hona Hai (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p HEVC", code: "nn9php9cvt1f" },
+      { title: "Do Deewane Seher Mein (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p HEVC", code: "ncnuxez496st" },
+      { title: "Dacoit - A Love Story (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "jr1qz594w4ew" },
+      { title: "Governor (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "906bhg5der2o" },
+      { title: "Maa Behen (2026)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "9fjn19nndrwo" },
+      { title: "Raaz 3 (2012)", type: "bollywood", label: "Bollywood", lang: "Hindi • 720p WEB-DL", code: "9niq71gixu4h" },
+
+      // HOLLYWOOD & OTHERS
+      { title: "The Odyssey (2026)", type: "hollywood", label: "Hollywood", lang: "Hindi • English • 720p BluRay", code: "sevnf607fllh" },
+      { title: "My Fault: London (2025)", type: "hollywood", label: "Hollywood", lang: "Hindi • English • 720p", code: "gzxgdie6kqyb" },
+      { title: "Our Fault (2025)", type: "hollywood", label: "Hollywood", lang: "Hindi • English • Multi-Audio", code: "37jfu5in4bxq" },
+      { title: "Your Fault (2024)", type: "hollywood", label: "Hollywood", lang: "Hindi • English • Spanish", code: "5gi91zkzh0jr" },
+      { title: "Demon Slayer: Infinity Castle (2025)", type: "hollywood", label: "Movie", lang: "Hindi • English • Japanese • Tamil", code: "fzymacjf2n1h" },
+      { title: "TOXIC (2026)", type: "hollywood", label: "Movie", lang: "Hindi • Tamil • 720p", code: "wxn55emmndpg" },
+      { title: "Scene (2026)", type: "hollywood", label: "Movie", lang: "Hindi • Tamil • 720p", code: "1g9uppn9pix7" },
+      { title: "Ranabaali (2026)", type: "hollywood", label: "Movie", lang: "Hindi • Telugu • 720p", code: "69dza7c59m4g" },
+      { title: "Suzume (2022)", type: "hollywood", label: "Movie", lang: "Hindi • English • Japanese", code: "ttxp5p871b1f" },
+      { title: "Boy (2019)", type: "hollywood", label: "Movie", lang: "Hindi • Telugu • 720p", code: "7jicltq31ied" }
+    ];
+
+    let activeFilter = "all";
+
+    function setFilter(type, btn) {
+      activeFilter = type;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const names = {
+        all: "Showing All Titles",
+        anime: "Anime Series",
+        series: "Web Series",
+        bollywood: "Bollywood Hindi Movies",
+        hollywood: "Hollywood & Dubbed Movies"
+      };
+      document.getElementById("currentCatLabel").textContent = names[type] || "Catalog";
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("catalogGrid");
+
+      const filtered = CATALOG.filter(item => {
+        const matchType = activeFilter === "all" || item.type === activeFilter;
+        const matchText =
+          item.title.toLowerCase().includes(q) ||
+          item.lang.toLowerCase().includes(q) ||
+          item.label.toLowerCase().includes(q);
+        return matchType && matchText;
+      });
+
+      document.getElementById("shownCountLabel").textContent = `${filtered.length} items`;
+
+      grid.innerHTML = filtered.map(item => {
+        const realIdx = CATALOG.indexOf(item);
+        const isSeries = Array.isArray(item.episodes);
+        const subText = isSeries ? `${item.episodes.length} Episodes • ${item.lang}` : item.lang;
+        return `
+          <div class="card" onclick="openItem(${realIdx})">
+            <div>
+              <div class="card-top">
+                <span class="badge ${item.type}">${item.label}</span>
+                <span class="play-dot">▶</span>
+              </div>
+              <h3>${item.title}</h3>
+            </div>
+            <p>${subText}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openItem(idx) {
+      const item = CATALOG[idx];
+      const modal = document.getElementById("watchModal");
+      const titleEl = document.getElementById("modalTitle");
+      const epSection = document.getElementById("epSection");
+      const epGrid = document.getElementById("epGrid");
+
+      if (!Array.isArray(item.episodes)) {
+        titleEl.textContent = item.title;
+        epSection.style.display = "none";
+        playStream(item.code);
+      } else {
+        epSection.style.display = "block";
+        epGrid.innerHTML = item.episodes.map((ep, eIdx) => `
+          <button class="ep-btn ${eIdx === 0 ? 'playing' : ''}" onclick="selectEp(${idx}, ${eIdx}, this)">
+            ${ep.name}
+          </button>
+        `).join("");
+        titleEl.textContent = `${item.title} — ${item.episodes[0].name}`;
+        playStream(item.episodes[0].code);
+      }
+      modal.style.display = "flex";
+    }
+
+    function selectEp(itemIdx, epIdx, btn) {
+      const item = CATALOG[itemIdx];
+      const ep = item.episodes[epIdx];
+      document.querySelectorAll(".ep-btn").forEach(b => b.classList.remove("playing"));
+      btn.classList.add("playing");
+      document.getElementById("modalTitle").textContent = `${item.title} — ${ep.name}`;
+      playStream(ep.code);
+    }
+
+    function playStream(code) {
+      document.getElementById("videoFrame").src = `https://earnvids.com/e/${code}`;
+    }
+
+    function closeModal() {
+      document.getElementById("videoFrame").src = "";
+      document.getElementById("watchModal").style.display = "none";
+    }
+
+    document.getElementById("totalCountBadge").textContent = `${CATALOG.length} Titles`;
+    renderCatalog();
+  </script>
+</body>
+</html>
